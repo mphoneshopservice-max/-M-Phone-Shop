@@ -1,0 +1,84 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Product items in central stock",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique product ID" },
+        "image": { "type": "string", "description": "Product image URL" },
+        "name": { "type": "string", "description": "Product name" },
+        "model": { "type": "string", "description": "Product model/spec details" },
+        "category": { "type": "string", "description": "Category of the product" },
+        "quantity": { "type": "number", "description": "Available stock quantity" },
+        "minStock": { "type": "number", "description": "Minimum stock threshold for low-stock alerts" }
+      },
+      "required": ["id", "image", "name", "model", "category", "quantity", "minStock"]
+    },
+    "OrderRequest": {
+      "title": "OrderRequest",
+      "description": "Branch store orders",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Order request ID (REQ-YYYYMMDD-XXXX)" },
+        "branchName": { "type": "string", "description": "Name of the branch making request" },
+        "date": { "type": "string", "description": "Date of order request" },
+        "items": { "type": "array", "description": "List of ordered items with quantities and product details" },
+        "status": { "type": "string", "description": "Current status of request" },
+        "remarks": { "type": "string", "description": "Branch general notes/remarks" },
+        "replyRemarks": { "type": "string", "description": "Central warehouse reply and details" },
+        "timestamp": { "type": "string", "description": "UTC timestamp string" },
+        "requesterName": { "type": "string", "description": "Name of the branch requester/withdrawer" }
+      },
+      "required": ["id", "branchName", "date", "items", "status", "timestamp"]
+    },
+    "RestockLog": {
+      "title": "RestockLog",
+      "description": "Restocking action log record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Log unique entry ID" },
+        "productId": { "type": "string", "description": "Associated product ID" },
+        "productName": { "type": "string", "description": "Name of restocked product" },
+        "productModel": { "type": "string", "description": "Model of restocked product" },
+        "amount": { "type": "number", "description": "Amount added to stock" },
+        "date": { "type": "string", "description": "Date of restock operation" },
+        "operator": { "type": "string", "description": "Operator identity" },
+        "remarks": { "type": "string", "description": "Additional operator notes" },
+        "timestamp": { "type": "string", "description": "UTC timestamp string" }
+      },
+      "required": ["id", "productId", "productName", "productModel", "amount", "date", "operator", "timestamp"]
+    },
+    "OperationLog": {
+      "title": "OperationLog",
+      "description": "System-wide operations audit log",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Log ID" },
+        "operator": { "type": "string", "description": "User or branch operator name" },
+        "action": { "type": "string", "description": "Action category" },
+        "details": { "type": "string", "description": "Dynamic log description" },
+        "timestamp": { "type": "string", "description": "UTC timestamp string" }
+      },
+      "required": ["id", "operator", "action", "details", "timestamp"]
+    }
+  },
+  "firestore": {
+    "products/{productId}": {
+      "schema": "Product",
+      "description": "Collection of raw materials/products and current stock amounts"
+    },
+    "orders/{orderId}": {
+      "schema": "OrderRequest",
+      "description": "Collection of orders sent by branches and current statuses"
+    },
+    "restocks/{restockId}": {
+      "schema": "RestockLog",
+      "description": "Records of warehouse restock operations"
+    },
+    "logs/{logId}": {
+      "schema": "OperationLog",
+      "description": "System audit operation records"
+    }
+  }
+}

@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net default catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper: Match general safe IDs
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation helper for Products
+    function isValidProduct(data) {
+      return data.id is string && data.id.size() <= 64
+          && data.image is string && data.image.size() <= 2000
+          && data.name is string && data.name.size() <= 500
+          && data.model is string && data.model.size() <= 500
+          && data.category is string && data.category.size() <= 200
+          && (data.quantity is int || data.quantity is float) 
+          && (data.minStock is int || data.minStock is float);
+    }
+
+    // Validation helper for Orders
+    function isValidOrder(data) {
+      return data.id is string && data.id.size() <= 64
+          && data.branchName is string && data.branchName.size() <= 100
+          && data.date is string && data.date.size() <= 50
+          && data.items is list
+          && data.status is string && data.status.size() <= 100
+          && (!('remarks' in data) || (data.remarks is string && data.remarks.size() <= 2000))
+          && (!('replyRemarks' in data) || (data.replyRemarks is string && data.replyRemarks.size() <= 2000))
+          && (!('requesterName' in data) || (data.requesterName is string && data.requesterName.size() <= 300))
+          && data.timestamp is string && data.timestamp.size() <= 100;
+    }
+
+    // Validation helper for RestockLogs
+    function isValidRestock(data) {
+      return data.id is string && data.id.size() <= 64
+          && data.productId is string && data.productId.size() <= 64
+          && data.productName is string && data.productName.size() <= 500
+          && data.productModel is string && data.productModel.size() <= 500
+          && (data.amount is int || data.amount is float)
+          && data.date is string && data.date.size() <= 50
+          && data.operator is string && data.operator.size() <= 300
+          && (!('remarks' in data) || (data.remarks is string && data.remarks.size() <= 2000))
+          && data.timestamp is string && data.timestamp.size() <= 100;
+    }
+
+    // Validation helper for OperationLogs
+    function isValidLog(data) {
+      return data.id is string && data.id.size() <= 64
+          && data.operator is string && data.operator.size() <= 300
+          && data.action is string && data.action.size() <= 300
+          && data.details is string && data.details.size() <= 2000
+          && data.timestamp is string && data.timestamp.size() <= 100;
+    }
+
+    // Products Rules
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update: if isValidId(productId) && isValidProduct(incoming());
+      allow delete: if true;
+    }
+
+    // Order Requests Rules
+    match /orders/{orderId} {
+      allow read: if true;
+      allow create, update: if isValidId(orderId) && isValidOrder(incoming());
+      allow delete: if true;
+    }
+
+    // Restocking logs Rules
+    match /restocks/{restockId} {
+      allow read: if true;
+      allow create, update: if isValidId(restockId) && isValidRestock(incoming());
+      allow delete: if true;
+    }
+
+    // System Audit logs Rules
+    match /logs/{logId} {
+      allow read: if true;
+      allow create, update: if isValidId(logId) && isValidLog(incoming());
+      allow delete: if true;
+    }
+  }
+}

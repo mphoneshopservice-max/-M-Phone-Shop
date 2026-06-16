@@ -1,0 +1,6 @@
+{
+  "name": "M Phone Shop Ordering System",
+  "description": "ระบบสั่งสินค้าและบริหารคลังสินค้ากลางสำหรับ M Phone Shop รองรับการเบิก สต๊อกขั้นต่ำ การแจ้งเตือน และแดชบอร์ดสรุปผล",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
